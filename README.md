@@ -39,7 +39,7 @@ Cliente de correo nativo para **Windows 11** (C# / WinUI 3), en **español e ing
 
 Se enciende y se apaga a mano, y el resto del PC sigue con su conexión normal. Mientras está encendida, el correo, las imágenes de los mensajes y el asistente IA solo salen por ella; si se cae, esperan. Los enlaces que abras van por tu navegador, sin la VPN.
 
-Para usarla, pulsa **Iniciar sesión con Proton VPN** en Configuración › VPN. Se abre la web oficial de Proton dentro de la app (la contraseña solo la ve Proton); descarga allí el archivo WireGuard del país que quieras y Aurora Mail lo añade solo. El plan gratuito de [Proton VPN](https://protonvpn.com) incluye Países Bajos, Estados Unidos, Canadá, México, Suiza, Noruega, Polonia, Rumanía, Japón y Singapur, con un dispositivo a la vez. Aurora Mail no está afiliada a Proton.
+Para usarla, pulsa **Iniciar sesión con Proton VPN** en Configuración › VPN. Se abre la web oficial de Proton dentro de la app (la contraseña solo la ve Proton); descarga allí el archivo WireGuard del país que quieras y Aurora Mail lo añade solo. El plan gratuito de [Proton VPN](https://protonvpn.com) incluye Países Bajos, Estados Unidos, Canadá, México, Suiza, Noruega, Polonia, Rumanía, Japón y Singapur, con un dispositivo a la vez. Aurora Mail no está afiliada a Proton. **[Guía paso a paso con capturas](docs/guia-vpn/README.md)**.
 
 ## Límites
 
@@ -129,7 +129,7 @@ Aurora Mail is a native Windows 11 email client (C# / WinUI 3) available in **En
 - Unlimited IMAP/SMTP accounts in a unified inbox, with real-time sync, conversations, tabs, colour labels, snooze, rules and server search.
 - Undo send, scheduled send, follow-up reminders, templates, signatures and an outbox that survives restarts and lost connections.
 - AI assistant with your own provider (Groq, Gemini, OpenAI, Anthropic, OpenRouter…) or local models with LM Studio / Ollama.
-- App-only VPN with your free Proton VPN account: sign in on their site inside the app and the countries you download are added for you. Not affiliated with Proton.
+- App-only VPN with your free Proton VPN account: sign in on their site inside the app and the countries you download are added for you. Not affiliated with Proton. [Step-by-step guide](docs/guia-vpn/README.en.md).
 - Emails are shown without JavaScript and with remote images blocked. Credentials are kept in Windows Credential Manager.
 
 **[Download](https://github.com/trinidadretm-debug/Aurora-Mail/releases/latest)**. The installer is signed with a self-issued certificate, so SmartScreen may warn you the first time.
