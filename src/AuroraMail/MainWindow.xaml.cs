@@ -519,6 +519,8 @@ public sealed partial class MainWindow : Window
     private void UpdateReaderStar() =>
         ReaderStarGlyph.Glyph = VM.CurrentItem?.IsFlagged == true ? "\uE735" : "\uE734";
 
+    internal CoreWebView2Environment? WebEnvironment => BodyView.CoreWebView2?.Environment;
+
     private async Task InitWebViewAsync()
     {
         try

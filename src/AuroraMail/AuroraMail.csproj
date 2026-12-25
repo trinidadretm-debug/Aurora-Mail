@@ -23,7 +23,7 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <NoWarn>$(NoWarn);MVVMTK0045;MVVMTK0034</NoWarn>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <Product>Aurora Mail</Product>
     <Company>Dual Service Electronic</Company>
     <Copyright>© 2026 Dual Service Electronic</Copyright>

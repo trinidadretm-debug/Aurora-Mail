@@ -152,6 +152,35 @@ internal static class UiTest
             Shot(m, $"{n++}-{sec}");
             Check("Página dentro de la ventana: " + sec, m.TestSettingsFits());
         }
+        // Ventana de Proton: página local que descarga como la suya (sin cuenta real)
+        Check("Solo páginas de Proton", ProtonWindow.IsProton("https://account.protonvpn.com/x") && ProtonWindow.IsProton("https://account.proton.me/") && !ProtonWindow.IsProton("https://protonvpn.com.evil.example/") && !ProtonWindow.IsProton("https://evilproton.me/") && !ProtonWindow.IsProton("http://proton.me/") && !ProtonWindow.IsProton("https://proton.me@evil.example/"));
+        var page = Path.Combine(AppPaths.TempDir, "proton.html");
+        Directory.CreateDirectory(AppPaths.TempDir);
+        File.WriteAllText(page, "<script>function dl(n,t){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t]));a.download=n;document.body.append(a);a.click()}</script><p>Proton</p>");
+        ProtonWindow.TestUrl = new Uri(page).AbsoluteUri;
+        ProtonWindow.Open();
+        var pw = ProtonWindow.Current!;
+        for (int i = 0; i < 40 && pw.TestCore?.Source != ProtonWindow.TestUrl; i++) await Task.Delay(250);
+        await Task.Delay(800);
+        await pw.TestCore!.ExecuteScriptAsync("dl('mipc.conf','[Interface]\\n# Key for mipc\\nPrivateKey = a\\nAddress = 10.2.0.2/32\\nDNS = 10.2.0.1\\n\\n[Peer]\\n# US-FREE#12\\nPublicKey = b\\nAllowedIPs = 0.0.0.0/0\\nEndpoint = 1.2.3.4:51820\\n')");
+        for (int i = 0; i < 40 && s.VpnProfiles.Count == 0; i++) await Task.Delay(250);
+        await Task.Delay(500);
+        Check("Proton: el país se añade solo", s.VpnProfiles.Count == 1 && s.VpnProfiles[0].Country == "US" && !VpnService.Enabled, string.Join(",", s.VpnProfiles.Select(x => x.Country + " " + x.Name)));
+        Check("Proton: la clave no queda en disco", Directory.GetFiles(AppPaths.TempDir, "proton-*.conf").Length == 0);
+        Shot(pw, "proton-listo");
+        await pw.TestCore.ExecuteScriptAsync("dl('ProtonVPN.exe','x')");
+        await Task.Delay(1200);
+        await pw.TestCore.ExecuteScriptAsync("location.href='https://example.com/'");
+        await Task.Delay(1500);
+        Check("Proton: ni programas ni otras webs", s.VpnProfiles.Count == 1 && pw.TestCore.Source == ProtonWindow.TestUrl, pw.TestCore.Source);
+        ProtonWindow.TestUrl = null;
+        pw.TestCore.Navigate("https://account.protonvpn.com/downloads");
+        await Task.Delay(9000);
+        Check("Proton: carga su web real", ProtonWindow.IsProton(pw.TestCore.Source), pw.TestCore.Source);
+        Shot(pw, "proton-web");
+        pw.Close();
+        m.OpenSettings("vpn"); await Task.Delay(1200); Shot(m, "vpn-con-pais");
+        await VpnService.RemoveAsync(s.VpnProfiles[0]);
         m.CloseSettings();
         await vm.SetReadAsync(vm.Messages.Take(1).ToList(), true);
     }

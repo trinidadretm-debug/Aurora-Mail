@@ -3,7 +3,7 @@
 ; Firmado:   ISCC.exe "/Ssigntool=<ruta>\signtool.exe sign /sha1 <huella> /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $f" installer\AuroraMail.iss
 
 #define AppName      "Aurora Mail"
-#define AppVersion   "1.1.0"
+#define AppVersion   "1.1.1"
 #define AppPublisher "Dual Service Electronic"
 #define AppURL       "https://dualserviceelectronic.com"
 #define AppExe       "AuroraMail.exe"

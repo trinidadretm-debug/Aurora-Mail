@@ -336,19 +336,15 @@ public sealed partial class MainWindow
         }
         menu.Items.Add(new MenuFlyoutSeparator());
         var profiles = SettingsService.Current.VpnProfiles;
-        var ready = profiles.Select(p => p.Country).ToHashSet();
         foreach (var p in profiles)
         {
             var i = new ToggleMenuFlyoutItem { Text = $"{VpnService.CountryName(p.Country)} · {p.Name}", IsChecked = VpnService.Enabled && VpnService.Selected?.Id == p.Id };
             i.Click += async (_, _) => await VpnService.TurnOnAsync(p);
             menu.Items.Add(i);
         }
-        foreach (var c in new[] { "DO" }.Concat(VpnService.FreeCountries).Where(c => !ready.Contains(c)))
-        {
-            var i = new MenuFlyoutItem { Text = L.F($"{VpnService.CountryName(c)} · falta cargar"), Opacity = 0.6 };
-            i.Click += (_, _) => OpenSettings("vpn");
-            menu.Items.Add(i);
-        }
+        var login = new MenuFlyoutItem { Text = profiles.Count == 0 ? L.T("Iniciar sesión con Proton VPN") : L.T("Añadir otro país…"), Icon = new FontIcon { Glyph = "\uE710" } };
+        login.Click += (_, _) => Views.ProtonWindow.Open();
+        menu.Items.Add(login);
         menu.Items.Add(new MenuFlyoutSeparator());
         var cfg = new MenuFlyoutItem { Text = L.T("Configurar países…"), Icon = new FontIcon { Glyph = "\uE713" } };
         cfg.Click += (_, _) => OpenSettings("vpn");

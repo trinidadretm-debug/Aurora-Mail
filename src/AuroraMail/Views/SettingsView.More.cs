@@ -229,9 +229,9 @@ public sealed partial class SettingsView
             st.Children.Add(Row(Btn(L.T("Apagar la VPN"), VpnService.TurnOffAsync)));
         }
 
-        var list = Card(L.T("Países listos"), L.T("Pulsa Conectar para salir por ese país."), Btn(L.T("Cargar archivos .conf…"), ImportVpnAsync, accent: true));
+        var list = Card(L.T("Países listos"), L.T("Pulsa Conectar para salir por ese país."), Btn(L.T("Iniciar sesión con Proton VPN"), () => { ProtonWindow.Open(); return Task.CompletedTask; }, accent: true));
         var profiles = SettingsService.Current.VpnProfiles;
-        if (profiles.Count == 0) list.Children.Add(Note(L.T("Todavía no has cargado ningún país. Más abajo se explica cómo conseguir los archivos.")));
+        if (profiles.Count == 0) list.Children.Add(Note(L.T("Todavía no has añadido ningún país. Inicia sesión con tu cuenta gratis de Proton VPN y descarga el país que quieras: se añade solo. La contraseña solo la ve Proton.")));
         foreach (var p in profiles)
         {
             var country = new ComboBox { Width = 210 };
@@ -245,29 +245,8 @@ public sealed partial class SettingsView
                 Btn(L.T("Quitar"), async () => { if (await ConfirmAsync(L.F($"¿Quitar «{p.Name}»?"), L.T("Se borrará su configuración de este equipo."), L.T("Quitar"))) { await VpnService.RemoveAsync(p); Show("vpn"); } }))));
         }
 
-        var free = Card(L.T("Países gratis con Proton VPN"), string.Join(", ", VpnService.FreeCountries.Select(VpnService.CountryName)) + L.T(". Sin límite de datos y con un dispositivo conectado a la vez."));
-        free.Children.Add(Note(L.T("1. Crea una cuenta gratis en account.protonvpn.com.\n2. Entra en Downloads › WireGuard configuration, elige un servidor gratis de cada país y descarga su archivo.\n3. Vuelve aquí y pulsa «Cargar archivos .conf…». Puedes elegir varios a la vez; el país se reconoce por el nombre.")));
-        free.Children.Add(Row(Btn(L.T("Abrir Proton VPN"), async () => await Windows.System.Launcher.LaunchUriAsync(new Uri("https://account.protonvpn.com/downloads")))));
-
-        var rd = Card(L.T("República Dominicana"), L.T("Proton no la incluye en su plan gratis, y no hemos encontrado otra VPN gratuita y fiable que la tenga."));
-        rd.Children.Add(Note(L.T("Opción gratis: si tienes un router o un PC encendido en RD, activa en él un servidor WireGuard (muchos routers lo traen), exporta el archivo .conf y cárgalo aquí.\n\nOpción de pago: cualquier proveedor que ofrezca RD y te deje descargar un archivo WireGuard, como Proton VPN Plus.")));
+        list.Children.Add(Note(L.T("Países gratis para elegir: ") + string.Join(", ", VpnService.FreeCountries.Select(VpnService.CountryName)) + "."));
         list.Children.Add(Note(L.T("Gmail u Outlook pueden pedirte que confirmes el inicio de sesión al cambiar de país.")));
-    }
-
-    private async Task ImportVpnAsync()
-    {
-        var picker = new FileOpenPicker();
-        picker.FileTypeFilter.Add(".conf");
-        InitializeWithWindow.Initialize(picker, _main.Hwnd);
-        var files = await picker.PickMultipleFilesAsync();
-        int ok = 0;
-        var errors = new List<string>();
-        foreach (var f in files)
-            try { VpnService.Import(f.Name, await File.ReadAllTextAsync(f.Path)); ok++; }
-            catch (Exception ex) { errors.Add($"{f.Name}: {ex.Message}"); }
-        if (errors.Count > 0) App.Main?.ShowToast(string.Join(" ", errors), InfoBarSeverity.Error);
-        else if (ok > 0) App.Main?.ShowToast(ok == 1 ? L.T("País cargado.") : L.F($"{ok} países cargados."), InfoBarSeverity.Success);
-        Show("vpn");
     }
 
     // ---------- Contactos ----------
