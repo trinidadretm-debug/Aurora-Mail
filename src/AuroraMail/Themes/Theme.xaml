@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colores de Aurora Mail como recursos de tema: nunca se fijan colores directamente en los controles. -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+            <Color x:Key="AuroraBackgroundColor">#0F1115</Color>
+            <SolidColorBrush x:Key="AuroraBackgroundBrush" Color="#0F1115" />
+            <SolidColorBrush x:Key="AuroraPanelBrush" Color="#12151B" />
+            <SolidColorBrush x:Key="AuroraPanelTranslucentBrush" Color="#B312151B" />
+            <SolidColorBrush x:Key="AuroraBorderBrush" Color="#2A303C" />
+            <SolidColorBrush x:Key="AuroraTextBrush" Color="#E8EAF0" />
+            <SolidColorBrush x:Key="AuroraTextSecondaryBrush" Color="#A3A9B8" />
+            <SolidColorBrush x:Key="AuroraHoverBrush" Color="#1A1E26" />
+            <SolidColorBrush x:Key="AuroraSelectedBrush" Color="#232937" />
+            <SolidColorBrush x:Key="AuroraChipBrush" Color="#1C212B" />
+            <SolidColorBrush x:Key="AuroraOnAccentBrush" Color="#0F1115" />
+            <SolidColorBrush x:Key="AuroraDangerBrush" Color="#F28B82" />
+            <SolidColorBrush x:Key="AuroraStarBrush" Color="#FDD663" />
+            <!-- Acento de los controles del sistema (botones de acento, selección, toggles) -->
+            <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#8B9CFF" />
+            <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#E68B9CFF" />
+            <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#CC8B9CFF" />
+            <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#8B9CFF" />
+            <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#0F1115" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+            <Color x:Key="AuroraBackgroundColor">#F4F5F9</Color>
+            <SolidColorBrush x:Key="AuroraBackgroundBrush" Color="#F4F5F9" />
+            <SolidColorBrush x:Key="AuroraPanelBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="AuroraPanelTranslucentBrush" Color="#CCFFFFFF" />
+            <SolidColorBrush x:Key="AuroraBorderBrush" Color="#D8DCE5" />
+            <SolidColorBrush x:Key="AuroraTextBrush" Color="#151821" />
+            <SolidColorBrush x:Key="AuroraTextSecondaryBrush" Color="#5B6273" />
+            <SolidColorBrush x:Key="AuroraHoverBrush" Color="#EEF0F6" />
+            <SolidColorBrush x:Key="AuroraSelectedBrush" Color="#E3E7F7" />
+            <SolidColorBrush x:Key="AuroraChipBrush" Color="#EEF0F6" />
+            <SolidColorBrush x:Key="AuroraOnAccentBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="AuroraDangerBrush" Color="#C5221F" />
+            <SolidColorBrush x:Key="AuroraStarBrush" Color="#E3A008" />
+            <!-- Texto oscuro sobre el acento: contraste ≥ 4.5:1 también en modo claro -->
+            <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#8B9CFF" />
+            <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#E68B9CFF" />
+            <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#CC8B9CFF" />
+            <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#4A5BD0" />
+            <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#0F1115" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <!-- Acento configurable (se cambia en tiempo de ejecución desde ThemeService) -->
+    <SolidColorBrush x:Key="AuroraAccentBrush" Color="#8B9CFF" />
+    <SolidColorBrush x:Key="AuroraAccentSoftBrush" Color="#338B9CFF" />
+
+    <FontFamily x:Key="AuroraFont">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="AuroraDisplayFont">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <CornerRadius x:Key="AuroraCorner">10</CornerRadius>
+    <CornerRadius x:Key="AuroraCornerLarge">14</CornerRadius>
+    <CornerRadius x:Key="AuroraCornerSmall">8</CornerRadius>
+
+    <Style x:Key="AuroraIconButton" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="8" />
+        <Setter Property="MinWidth" Value="36" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Foreground" Value="{ThemeResource AuroraTextSecondaryBrush}" />
+    </Style>
+
+    <Style x:Key="AuroraToolbarButton" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Foreground" Value="{ThemeResource AuroraTextBrush}" />
+    </Style>
+
+    <Style x:Key="AuroraSectionHeader" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="CharacterSpacing" Value="60" />
+        <Setter Property="Foreground" Value="{ThemeResource AuroraTextSecondaryBrush}" />
+    </Style>
+</ResourceDictionary>
