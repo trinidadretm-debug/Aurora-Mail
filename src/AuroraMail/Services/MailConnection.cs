@@ -75,19 +75,40 @@ public static class MailConnection
     }
 
     /// <summary>Botón "Probar conexión": comprueba IMAP y SMTP con los datos del formulario.</summary>
-    public static async Task<string?> TestAsync(Account a, string? password, CancellationToken ct)
+    public static async Task<string?> TestAsync(Account a, string? password, CancellationToken ct) => (await TryAsync(a, password, ct)).Error;
+
+    /// <summary>Prueba los servidores de la cuenta y, si no se llega a ellos, los alternativos; deja en la cuenta los que funcionen.
+    /// Con la contraseña rechazada no insiste, para no bloquear la cuenta.</summary>
+    public static async Task<string?> TestWithAlternativesAsync(Account a, string? password,
+        IEnumerable<(string Imap, string Smtp, int SmtpPort, SecurityMode SmtpSec)> alternatives, TimeSpan each)
+    {
+        var original = (a.ImapHost, a.SmtpHost, a.SmtpPort, a.SmtpSecurity);
+        string? first = null;
+        foreach (var s in alternatives.Prepend(original))
+        {
+            (a.ImapHost, a.SmtpHost, a.SmtpPort, a.SmtpSecurity) = s;
+            using var cts = new CancellationTokenSource(each);
+            var (error, rejected) = await TryAsync(a, password, cts.Token);
+            if (error == null || rejected) return error;
+            first ??= error;
+        }
+        (a.ImapHost, a.SmtpHost, a.SmtpPort, a.SmtpSecurity) = original;
+        return first;
+    }
+
+    private static async Task<(string? Error, bool Rejected)> TryAsync(Account a, string? password, CancellationToken ct)
     {
         try
         {
             using (var imap = await ConnectImapAsync(a, ct, password)) await imap.DisconnectAsync(true, ct);
         }
-        catch (Exception ex) { return "IMAP: " + Friendly(ex); }
+        catch (Exception ex) { return ("IMAP: " + Friendly(ex), ex is AuthenticationException); }
         try
         {
             using (var smtp = await ConnectSmtpAsync(a, ct, password)) await smtp.DisconnectAsync(true, ct);
         }
-        catch (Exception ex) { return "SMTP: " + Friendly(ex); }
-        return null;
+        catch (Exception ex) { return ("SMTP: " + Friendly(ex), ex is AuthenticationException); }
+        return (null, false);
     }
 
     public static string Friendly(Exception ex) => ex switch

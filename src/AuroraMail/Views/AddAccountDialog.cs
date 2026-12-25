@@ -42,6 +42,7 @@ public sealed class AddAccountDialog : ContentDialog
     private readonly InfoBar _status = new() { IsClosable = false };
     private readonly Expander _serverExpander = new() { Header = L.T("Configuración del servidor"), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch };
     private readonly StackPanel _colorRow = new() { Orientation = Orientation.Horizontal, Spacing = 8 };
+    private readonly TextBlock _colorLabel = new() { Text = L.T("Color de la cuenta"), FontSize = 12, Margin = new Thickness(0, 4, 0, 0) };
     private readonly StackPanel _passwordSection = new() { Spacing = 10 };
 
     public AddAccountDialog()
@@ -75,21 +76,21 @@ public sealed class AddAccountDialog : ContentDialog
         _providerPage.Children.Add(new TextBlock { Text = L.T("Elige tu proveedor de correo"), Opacity = 0.8 });
         var grid = new Grid { ColumnSpacing = 10, RowSpacing = 10 };
         for (int i = 0; i < 3; i++) grid.ColumnDefinitions.Add(new ColumnDefinition());
-        for (int i = 0; i < 2; i++) grid.RowDefinitions.Add(new RowDefinition());
+        for (int i = 0; i < ProviderPresets.All.Length; i += 3) grid.RowDefinitions.Add(new RowDefinition());
         int idx = 0;
         foreach (var p in ProviderPresets.All)
         {
             var tile = new Button
             {
                 HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
-                Padding = new Thickness(14), CornerRadius = new CornerRadius(12), Height = 92
+                Padding = new Thickness(14), CornerRadius = new CornerRadius(12), MinHeight = 92
             };
             var badge = new Border
             {
-                Width = 30, Height = 30, CornerRadius = new CornerRadius(8), Background = ThemeService.Brush(p.Color),
+                HorizontalAlignment = HorizontalAlignment.Left, Width = 30, Height = 30, CornerRadius = new CornerRadius(8), Background = ThemeService.Brush(p.Color),
                 Child = new TextBlock { Text = p.Name[..1], FontWeight = Microsoft.UI.Text.FontWeights.Bold, Foreground = new SolidColorBrush(Microsoft.UI.Colors.White), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
             };
-            var sub = p.OAuth != AuthKind.Password ? "OAuth 2.0" : p.Id is "other" or "exchange" ? "IMAP / SMTP" : L.T("Contraseña de app");
+            var sub = p.OAuth != AuthKind.Password ? "OAuth 2.0" : p.Id is "other" or "exchange" ? "IMAP / SMTP" : p.Id == "claro" ? L.T("Usuario y contraseña") : L.T("Contraseña de app");
             tile.Content = new StackPanel
             {
                 Spacing = 6,
@@ -123,7 +124,7 @@ public sealed class AddAccountDialog : ContentDialog
         _formPage.Children.Add(_passwordSection);
         _formPage.Children.Add(_alias);
 
-        _formPage.Children.Add(new TextBlock { Text = L.T("Color de la cuenta"), FontSize = 12, Margin = new Thickness(0, 4, 0, 0) });
+        _formPage.Children.Add(_colorLabel);
         foreach (var c in AccountColors)
         {
             var color = c;
@@ -211,6 +212,14 @@ public sealed class AddAccountDialog : ContentDialog
         _imapHost.Text = p.ImapHost; _imapPort.Value = p.ImapPort; _imapSec.SelectedIndex = (int)p.ImapSec;
         _smtpHost.Text = p.SmtpHost; _smtpPort.Value = p.SmtpPort; _smtpSec.SelectedIndex = (int)p.SmtpSec;
         _serverExpander.IsExpanded = p.Id is "other" or "exchange";
+
+        // Claro: solo usuario y contraseña; lo demás ya va puesto (los servidores asoman si falla la conexión).
+        bool simple = p.Id == "claro";
+        foreach (var e in new UIElement[] { _name, _alias, _colorLabel, _colorRow, _unified, _serverExpander })
+            e.Visibility = simple ? Visibility.Collapsed : Visibility.Visible;
+        _email.Header = simple ? L.T("Usuario") : L.T("Correo electrónico");
+        _email.PlaceholderText = simple ? "usuario@claro.net.do" : "tu@dominio.com";
+        _password.Header = simple ? L.T("Contraseña") : L.T("Contraseña (o contraseña de aplicación)");
         _status.IsOpen = false;
     }
 
@@ -259,6 +268,7 @@ public sealed class AddAccountDialog : ContentDialog
     private Account BuildAccount()
     {
         var email = _email.Text.Trim();
+        if (_preset.Id == "claro" && email.Length > 0 && !email.Contains('@')) email += "@claro.net.do";
         return new Account
         {
             Email = email,
@@ -296,14 +306,24 @@ public sealed class AddAccountDialog : ContentDialog
         if (ValidateForm(a) is { } err) { ShowStatus(err, InfoBarSeverity.Warning); return false; }
         ShowStatus(L.T("Probando conexión…"), InfoBarSeverity.Informational);
         if (_oauth != null) { a.Id = -1; OAuthService.CacheToken(-1, _oauth.AccessToken, _oauth.ExpiresUtc); }
-        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(45));
-        var result = await MailConnection.TestAsync(a, _password.Password, cts.Token);
+        string? result;
+        if (_preset.Id == "claro" && a.ImapHost == _preset.ImapHost && a.SmtpHost == _preset.SmtpHost)
+        {
+            result = await MailConnection.TestWithAlternativesAsync(a, _password.Password, ProviderPresets.ClaroAlternatives, TimeSpan.FromSeconds(15));
+            _imapHost.Text = a.ImapHost; _smtpHost.Text = a.SmtpHost; _smtpPort.Value = a.SmtpPort; _smtpSec.SelectedIndex = (int)a.SmtpSecurity;
+        }
+        else
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+            result = await MailConnection.TestAsync(a, _password.Password, cts.Token);
+        }
         // Diagnóstico (sin contraseña): queda en %LocalAppData%\AuroraMail\aurora.log
         var domain = a.Email.Contains('@') ? a.Email[(a.Email.IndexOf('@') + 1)..] : "?";
         App.Trace($"Probar conexión [{_preset.Id}, dominio {domain}, auth {a.Auth}] IMAP {a.ImapHost}:{a.ImapPort}/{a.ImapSecurity} · " +
                   $"SMTP {a.SmtpHost}:{a.SmtpPort}/{a.SmtpSecurity} → {(result ?? "OK")}");
         if (result == null) { ShowStatus(L.T("Conexión correcta con IMAP y SMTP."), InfoBarSeverity.Success); return true; }
         ShowStatus(L.T("Error de conexión · ") + result, InfoBarSeverity.Error);
+        _serverExpander.Visibility = Visibility.Visible;
         _serverExpander.IsExpanded = true;
         return false;
     }
@@ -354,4 +374,12 @@ public sealed class AddAccountDialog : ContentDialog
 
     /// <summary>Abre el asistente directamente en el formulario de un proveedor (desde Configuración).</summary>
     public void StartWith(ProviderPreset p) => ShowForm(p);
+
+#if DEBUG
+    internal (int Fields, Account Built) TestSimple(string user)
+    {
+        _email.Text = user;
+        return (new UIElement[] { _name, _email, _passwordSection, _alias, _colorRow, _unified, _serverExpander }.Count(e => e.Visibility == Visibility.Visible), BuildAccount());
+    }
+#endif
 }

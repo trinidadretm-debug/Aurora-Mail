@@ -152,6 +152,25 @@ internal static class UiTest
             Shot(m, $"{n++}-{sec}");
             Check("Página dentro de la ventana: " + sec, m.TestSettingsFits());
         }
+        // Claro: solo usuario y contraseña, y servidores alternativos (contra el servidor de correo local)
+        m.OpenSettings("accounts"); await Task.Delay(800);
+        var dlg = new AddAccountDialog { XamlRoot = m.Content.XamlRoot, RequestedTheme = Microsoft.UI.Xaml.ElementTheme.Dark };
+        var shown = dlg.ShowAsync(); await Task.Delay(900); Shot(m, "claro-lista");
+        dlg.StartWith(ProviderPresets.Claro); await Task.Delay(900); Shot(m, "claro-formulario");
+        var (fields, built) = dlg.TestSimple("juan");
+        Check("Claro: solo dos campos", fields == 2, fields.ToString());
+        Check("Claro: datos puestos", built is { Email: "juan@claro.net.do", UserName: "juan@claro.net.do", ImapHost: "mail.claro.net.do", ImapPort: 993, ImapSecurity: SecurityMode.SslTls, SmtpHost: "mail.claro.net.do", SmtpPort: 465, SmtpSecurity: SecurityMode.SslTls, Provider: "claro" });
+        dlg.StartWith(ProviderPresets.Yahoo); await Task.Delay(300);
+        Check("Los demás proveedores siguen igual", dlg.TestSimple("juan").Fields > 2);
+        dlg.Hide(); await shown;
+        Account Local() => new() { Email = "demo@aurora.test", UserName = "demo@aurora.test", ImapHost = "no-existe.invalid", ImapPort = 3143, ImapSecurity = SecurityMode.None, SmtpHost = "no-existe.invalid", SmtpPort = 3025, SmtpSecurity = SecurityMode.None };
+        var alt = new[] { ("tampoco.invalid", "tampoco.invalid", 3025, SecurityMode.None), ("127.0.0.1", "127.0.0.1", 3025, SecurityMode.None) };
+        var x1 = Local(); var r1 = await MailConnection.TestWithAlternativesAsync(x1, "demo123", alt, TimeSpan.FromSeconds(8));
+        Check("Alternativos: encuentra el que funciona", r1 == null && x1.ImapHost == "127.0.0.1", r1 ?? "");
+        var x2 = Local(); x2.ImapHost = x2.SmtpHost = "127.0.0.1"; var r2 = await MailConnection.TestWithAlternativesAsync(x2, "mala", alt, TimeSpan.FromSeconds(8));
+        Check("Alternativos: con clave mala no insiste", r2 != null && x2.ImapHost == "127.0.0.1", r2 ?? "");
+        var x3 = Local(); var r3 = await MailConnection.TestWithAlternativesAsync(x3, "demo123", alt[..1], TimeSpan.FromSeconds(8));
+        Check("Alternativos: si ninguno responde, avisa", r3 != null && x3.ImapHost == "no-existe.invalid", r3 ?? "");
         // Ventana de Proton: página local que descarga como la suya (sin cuenta real)
         Check("Solo páginas de Proton", ProtonWindow.IsProton("https://account.protonvpn.com/x") && ProtonWindow.IsProton("https://account.proton.me/") && !ProtonWindow.IsProton("https://protonvpn.com.evil.example/") && !ProtonWindow.IsProton("https://evilproton.me/") && !ProtonWindow.IsProton("http://proton.me/") && !ProtonWindow.IsProton("https://proton.me@evil.example/"));
         var page = Path.Combine(AppPaths.TempDir, "proton.html");

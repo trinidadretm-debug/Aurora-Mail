@@ -22,6 +22,9 @@ public static class ProviderPresets
     public static readonly ProviderPreset ICloud = new("icloud", "iCloud", "#3B82F6",
         "imap.mail.me.com", 993, SecurityMode.SslTls, "smtp.mail.me.com", 587, SecurityMode.StartTls, AuthKind.Password,
         L.T("Usa una contraseña específica de app generada en appleid.apple.com."));
+    public static readonly ProviderPreset Claro = new("claro", "Claro", "#DA291C",
+        "mail.claro.net.do", 993, SecurityMode.SslTls, "mail.claro.net.do", 465, SecurityMode.SslTls, AuthKind.Password,
+        L.T("Escribe tu usuario y contraseña de Claro. Los servidores ya están puestos."));
     public static readonly ProviderPreset Exchange = new("exchange", "Exchange", "#0078D4",
         "", 993, SecurityMode.SslTls, "", 587, SecurityMode.StartTls, AuthKind.Password,
         L.T("Introduce los servidores IMAP/SMTP de tu organización. EWS llegará en una versión posterior."));
@@ -29,7 +32,15 @@ public static class ProviderPresets
         "", 993, SecurityMode.SslTls, "", 587, SecurityMode.StartTls, AuthKind.Password,
         L.T("Escribe tu correo y pulsa Autodetectar, o rellena los servidores a mano."));
 
-    public static readonly ProviderPreset[] All = { Gmail, Outlook, Yahoo, ICloud, Exchange, Other };
+    public static readonly ProviderPreset[] All = { Gmail, Outlook, Yahoo, ICloud, Claro, Exchange, Other };
+
+    /// <summary>Servidor y puerto alternativos si los de Claro no responden (mail.claro.net.do no siempre existe en su DNS).</summary>
+    public static readonly (string Imap, string Smtp, int SmtpPort, SecurityMode SmtpSec)[] ClaroAlternatives =
+    {
+        ("mail.claro.net.do", "mail.claro.net.do", 587, SecurityMode.StartTls),
+        ("imap.claro.net.do", "smtp.claro.net.do", 465, SecurityMode.SslTls),
+        ("imap.claro.net.do", "smtp.claro.net.do", 587, SecurityMode.StartTls),
+    };
 
     private static readonly Dictionary<string, ProviderPreset> ByDomain = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -38,6 +49,7 @@ public static class ProviderPresets
         ["outlook.es"] = Outlook, ["hotmail.es"] = Outlook,
         ["yahoo.com"] = Yahoo, ["yahoo.es"] = Yahoo, ["ymail.com"] = Yahoo,
         ["icloud.com"] = ICloud, ["me.com"] = ICloud, ["mac.com"] = ICloud,
+        ["claro.net.do"] = Claro,
     };
 
     public static ProviderPreset? FromEmail(string email)

@@ -18,7 +18,7 @@ Cliente de correo nativo para **Windows 11** (C# / WinUI 3), en **español e ing
 ## Qué hace
 
 **Bandeja**
-- Cuentas IMAP/SMTP ilimitadas (Gmail, Outlook, Yahoo, iCloud y otras), juntas o por separado.
+- Cuentas IMAP/SMTP ilimitadas (Gmail, Outlook, Yahoo, iCloud, Claro RD y otras), juntas o por separado.
 - Correo nuevo al instante (IMAP IDLE), notificaciones con acciones e icono en la bandeja del sistema.
 - Conversaciones agrupadas, pestañas Principal/Social/Promociones, etiquetas de color, posponer, reglas y filtros.
 - Deshacer al borrar, archivar o mover. Búsqueda local y en el servidor.

@@ -242,7 +242,7 @@ public sealed partial class SettingsView : UserControl
         var add = Card(L.T("Agregar una cuenta"), L.T("Inicia sesión con tu proveedor o configura IMAP/SMTP manualmente."));
         var grid = new Grid { ColumnSpacing = 10, RowSpacing = 10 };
         for (int i = 0; i < 3; i++) grid.ColumnDefinitions.Add(new ColumnDefinition());
-        grid.RowDefinitions.Add(new RowDefinition()); grid.RowDefinitions.Add(new RowDefinition());
+        for (int i = 0; i < ProviderPresets.All.Length; i += 3) grid.RowDefinitions.Add(new RowDefinition());
         int col = 0;
         foreach (var p in ProviderPresets.All)
         {
@@ -253,7 +253,7 @@ public sealed partial class SettingsView : UserControl
                 Spacing = 6,
                 Children =
                 {
-                    new Border { Width = 28, Height = 28, CornerRadius = new CornerRadius(8), Background = ThemeService.Brush(p.Color),
+                    new Border { HorizontalAlignment = HorizontalAlignment.Left, Width = 28, Height = 28, CornerRadius = new CornerRadius(8), Background = ThemeService.Brush(p.Color),
                         Child = new TextBlock { Text = p.Name[..1], FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Microsoft.UI.Colors.White), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } },
                     new TextBlock { Text = p.Name, FontSize = 12, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
                 }
