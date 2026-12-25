@@ -97,6 +97,20 @@ internal static class SelfTest
         bool bad = false; try { VpnService.Normalize("hola"); } catch (FormatException) { bad = true; }
         Check("Conf VPN no válida se rechaza", bad);
 
+        // Con AURORA_SETUP=<instalador firmado> se comprueba también la actualización (necesita internet).
+        if (Environment.GetEnvironmentVariable("AURORA_SETUP") is { Length: > 0 } setup)
+        {
+            Check("Actualización: la publicada se lee y no es más nueva", await UpdateService.CheckAsync() == null);
+            Check("Actualización: acepta el instalador auténtico", UpdateService.SignedByPublisher(setup));
+            Directory.CreateDirectory(AppPaths.TempDir);
+            var fake = Path.Combine(AppPaths.TempDir, "alterado.exe");
+            var bytes = await File.ReadAllBytesAsync(setup);
+            bytes[bytes.Length / 2] ^= 0xFF;
+            await File.WriteAllBytesAsync(fake, bytes);
+            Check("Actualización: rechaza uno alterado", !UpdateService.SignedByPublisher(fake));
+            File.Delete(fake);
+        }
+
         // ---------- Cuenta y sincronización ----------
         using (var c = new ImapClient())
         {
